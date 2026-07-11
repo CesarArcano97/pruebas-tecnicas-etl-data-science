@@ -1,0 +1,7 @@
+métrica,valor
+ARI,0.949
+AMI,0.895
+homogeneidad,0.907
+completitud,0.884
+V-measure,0.895
+silhouette (interna),0.655

@@ -1,0 +1,11 @@
+variable,tipo_inferido,cardinalidad,uso_en_eda
+id,Identificador,8143,Control de registros
+id2,Identificador redundante,8143,Excluida (redundante con id)
+v3,Temporal (datetime),8143,Análisis temporal
+c1,Binaria,2,Variable binaria de interés / segmentación
+v1,Numérica continua,889,Análisis descriptivo
+v2,Numérica (baja resolución),43,Análisis descriptivo
+v4,Numérica continua,2278,Análisis descriptivo
+v5,Numérica (baja resolución),225,Análisis descriptivo
+v6,Numérica continua,3582,Análisis descriptivo
+v3_was_missing,Auxiliar (indicador de ausencia),2,No usada en EDA (reservada para modelado)

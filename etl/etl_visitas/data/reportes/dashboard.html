@@ -1,0 +1,575 @@
+<title>Dashboard — etl_visitas</title>
+<style>
+  .viz-root {
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --blue: #2a78d6;
+    --good: #0ca30c;
+    --warning: #fab219;
+    --serious: #ec835a;
+    --critical: #d03b3b;
+  }
+  @media (prefers-color-scheme: dark) {
+    .viz-root {
+      --surface-1: #1a1a19;
+      --page: #0d0d0d;
+      --text-primary: #ffffff;
+      --text-secondary: #c3c2b7;
+      --text-muted: #898781;
+      --grid: #2c2c2a;
+      --baseline: #383835;
+      --border: rgba(255,255,255,0.10);
+      --blue: #3987e5;
+      --good: #0ca30c;
+      --warning: #fab219;
+      --serious: #ec835a;
+      --critical: #d03b3b;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    --surface-1: #1a1a19;
+    --page: #0d0d0d;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --grid: #2c2c2a;
+    --baseline: #383835;
+    --border: rgba(255,255,255,0.10);
+    --blue: #3987e5;
+  }
+  :root[data-theme="light"] .viz-root {
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --blue: #2a78d6;
+  }
+
+  .viz-root {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page);
+    color: var(--text-primary);
+    padding: 32px 24px 64px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .viz-root h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .viz-root .subtitle { color: var(--text-secondary); margin: 0 0 32px; font-size: 0.95rem; }
+  .viz-root h2 { font-size: 1.05rem; margin: 40px 0 16px; color: var(--text-primary); }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .stat-tile {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .stat-tile .label { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 6px; }
+  .stat-tile .value { font-size: 1.6rem; font-weight: 600; color: var(--text-primary); }
+  .stat-tile .value.status-good { color: var(--good); }
+  .stat-tile .value.status-warning { color: var(--warning); }
+
+  .chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 16px;
+  }
+  .chart-card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px 14px;
+    overflow-x: auto;
+  }
+  .chart-card .chart-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 12px; }
+  .chart-card svg { width: 100%; height: auto; display: block; }
+  .chart-card .legend { display: flex; gap: 16px; margin-top: 8px; font-size: 0.82rem; color: var(--text-secondary); }
+  .chart-card .legend .key { display: inline-flex; align-items: center; gap: 6px; }
+  .chart-card .legend .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  .bar-label { font-size: 0.82rem; fill: var(--text-secondary); }
+  .cat-label { font-size: 0.82rem; fill: var(--text-secondary); }
+  .value-label { font-size: 0.82rem; fill: var(--text-secondary); }
+  .axis-line { stroke: var(--baseline); stroke-width: 1; }
+  .gridline { stroke: var(--grid); stroke-width: 1; }
+
+  .mark { cursor: pointer; }
+  .mark:hover { filter: brightness(1.08); }
+
+  details.table-toggle { margin-top: 10px; }
+  details.table-toggle summary {
+    font-size: 0.8rem; color: var(--text-secondary); cursor: pointer; user-select: none;
+  }
+  details.table-toggle table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.82rem; }
+  details.table-toggle th, details.table-toggle td {
+    text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--grid); color: var(--text-secondary);
+  }
+  details.table-toggle th { color: var(--text-primary); }
+
+  #tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: var(--text-primary);
+    color: var(--surface-1);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    opacity: 0;
+    transition: opacity 0.1s ease;
+    z-index: 100;
+    white-space: nowrap;
+  }
+  #tooltip strong { font-weight: 700; }
+
+  .footer-note { margin-top: 40px; font-size: 0.78rem; color: var(--text-muted); }
+</style>
+
+<div class="viz-root">
+  <h1>Análisis de campañas y salud del pipeline</h1>
+  <p class="subtitle">etl_visitas — generado a partir de <code>control_carga</code>, <code>estadistica</code> y <code>visitante</code> · <span id="generado-en"></span></p>
+
+  <div class="kpi-row" id="kpi-row"></div>
+
+  <h2>Negocio</h2>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">Funnel de campaña: enviados → abrieron → dieron clic</div>
+      <div id="chart-funnel"></div>
+      <details class="table-toggle"><summary>Ver tabla</summary><table id="table-funnel"></table></details>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Distribución de visitas por visitante</div>
+      <div id="chart-distribucion"></div>
+      <details class="table-toggle"><summary>Ver tabla</summary><table id="table-distribucion"></table></details>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top navegadores (excluye filas sin apertura)</div>
+      <div id="chart-navegadores"></div>
+      <details class="table-toggle"><summary>Ver tabla</summary><table id="table-navegadores"></table></details>
+    </div>
+  </div>
+
+  <h2>Salud del pipeline</h2>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">Filas válidas vs. con error por archivo</div>
+      <div id="chart-archivos"></div>
+      <div class="legend">
+        <span class="key"><span class="swatch" style="background:var(--good)"></span>Válidas</span>
+        <span class="key"><span class="swatch" style="background:var(--critical)"></span>Con error</span>
+      </div>
+      <details class="table-toggle"><summary>Ver tabla</summary><table id="table-archivos"></table></details>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Estado de los archivos procesados (control_carga)</div>
+      <div id="chart-estado"></div>
+      <details class="table-toggle"><summary>Ver tabla</summary><table id="table-estado"></table></details>
+    </div>
+  </div>
+
+  <p class="footer-note">
+    Datos: <code>data/reportes/metricas.json</code>, generado por <code>python -m etl_visitas.analisis</code>.
+    Snapshot de una sola corrida (3 archivos de muestra) — no es una serie de tiempo.
+  </p>
+</div>
+
+<div id="tooltip"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Bloque sustituido por analisis.py con el contenido real de data/reportes/metricas.json
+  // (fuente única de verdad, compartida con las gráficas PNG). No editar a mano:
+  // correr `python -m etl_visitas.analisis` para regenerar este archivo.
+  const METRICAS = /*__METRICAS_JSON__*/{
+  "generado_en": "2026-07-07T15:40:18",
+  "kpis": {
+    "filas_totales": 2000,
+    "visitantes_unicos": 378,
+    "tasa_error_global_pct": 0.05,
+    "tasa_badmail_pct": 12.0,
+    "tasa_baja_pct": 0.8,
+    "ctr_pct": 11.55,
+    "umbral_tasa_error_pct": 20.0
+  },
+  "funnel": {
+    "enviados": 2000,
+    "opens": 381,
+    "clicks": 44
+  },
+  "distribucion_visitas": [
+    {
+      "visitas_totales": 1,
+      "conteo": 323
+    },
+    {
+      "visitas_totales": 2,
+      "conteo": 31
+    },
+    {
+      "visitas_totales": 3,
+      "conteo": 18
+    },
+    {
+      "visitas_totales": 4,
+      "conteo": 3
+    },
+    {
+      "visitas_totales": 5,
+      "conteo": 2
+    },
+    {
+      "visitas_totales": 9,
+      "conteo": 1
+    }
+  ],
+  "top_navegadores": [
+    {
+      "navegadores": "Chrome Generic",
+      "conteo": 74
+    },
+    {
+      "navegadores": "IE 9.0",
+      "conteo": 46
+    },
+    {
+      "navegadores": "Android Browser 4.0",
+      "conteo": 28
+    },
+    {
+      "navegadores": "IE 8.0",
+      "conteo": 26
+    },
+    {
+      "navegadores": "IE 7.0",
+      "conteo": 14
+    },
+    {
+      "navegadores": "Safari Generic",
+      "conteo": 10
+    },
+    {
+      "navegadores": "Mobile Safari 5.1",
+      "conteo": 9
+    },
+    {
+      "navegadores": "IE 10.0",
+      "conteo": 8
+    }
+  ],
+  "archivos": [
+    {
+      "nombre_archivo": "report_7.txt",
+      "filas_validas": 503,
+      "filas_error": 0,
+      "tasa_error": 0.0
+    },
+    {
+      "nombre_archivo": "report_8.txt",
+      "filas_validas": 503,
+      "filas_error": 0,
+      "tasa_error": 0.0
+    },
+    {
+      "nombre_archivo": "report_9.txt",
+      "filas_validas": 994,
+      "filas_error": 1,
+      "tasa_error": 0.1
+    }
+  ],
+  "estado_pipeline": {
+    "COMPLETADO": 3
+  }
+}/*__FIN_METRICAS_JSON__*/;
+
+  document.getElementById("generado-en").textContent = "generado " + METRICAS.generado_en;
+
+  const ESTADO_COLOR_VAR = {
+    COMPLETADO: "--good",
+    ALERTA_TASA_ERROR: "--warning",
+    RECHAZADO_LAYOUT: "--serious",
+    ERROR_INFRA: "--critical"
+  };
+  const ESTADO_ICONO = {
+    COMPLETADO: "✓",
+    ALERTA_TASA_ERROR: "⚠",
+    RECHAZADO_LAYOUT: "✗",
+    ERROR_INFRA: "✕"
+  };
+
+  // Usamos la referencia var(--x) literal (no el hex resuelto) como fill de las
+  // marcas SVG: así el navegador la recalcula con la cascada CSS si el visor
+  // cambia de tema después de cargar la página, sin necesitar volver a dibujar.
+  const cssVar = (name) => `var(${name})`;
+
+  const tooltip = document.getElementById("tooltip");
+  function mostrarTooltip(evt, etiqueta, valor) {
+    tooltip.innerHTML = "";
+    const strong = document.createElement("strong");
+    strong.textContent = valor;
+    tooltip.appendChild(strong);
+    tooltip.appendChild(document.createTextNode(" — " + etiqueta));
+    tooltip.style.opacity = "1";
+    moverTooltip(evt);
+  }
+  function moverTooltip(evt) {
+    tooltip.style.left = (evt.clientX + 14) + "px";
+    tooltip.style.top = (evt.clientY + 14) + "px";
+  }
+  function ocultarTooltip() {
+    tooltip.style.opacity = "0";
+  }
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function formatoNumero(n) {
+    return n.toLocaleString("es-MX");
+  }
+
+  // --- Bar chart horizontal (una serie) ---------------------------------
+  function barraHorizontal(contenedorId, datos, opciones) {
+    opciones = opciones || {};
+    const color = opciones.color || cssVar("--blue");
+    const maxValor = Math.max(...datos.map((d) => d.valor), 1);
+    const alturaBarra = 22;
+    const gapBarra = 14;
+    const margenIzq = opciones.margenIzq || 150;
+    const margenDer = 60;
+    const anchoTotal = 640;
+    const anchoPlot = anchoTotal - margenIzq - margenDer;
+    const alturaTotal = datos.length * (alturaBarra + gapBarra) + gapBarra;
+
+    const svg = svgEl("svg", { viewBox: `0 0 ${anchoTotal} ${alturaTotal}`, role: "img" });
+
+    datos.forEach((d, i) => {
+      const y = gapBarra + i * (alturaBarra + gapBarra);
+      const w = Math.max((d.valor / maxValor) * anchoPlot, 2);
+
+      svg.appendChild(svgEl("line", {
+        class: "axis-line", x1: margenIzq, x2: margenIzq, y1: y - 4, y2: y + alturaBarra + 4
+      }));
+
+      const label = svgEl("text", {
+        class: "cat-label", x: margenIzq - 10, y: y + alturaBarra / 2 + 4, "text-anchor": "end"
+      });
+      label.textContent = d.etiqueta;
+      svg.appendChild(label);
+
+      const rect = svgEl("rect", {
+        class: "mark", x: margenIzq, y: y, width: w, height: alturaBarra, rx: 4,
+        fill: d.color || color
+      });
+      rect.addEventListener("pointerenter", (e) => mostrarTooltip(e, d.etiqueta, formatoNumero(d.valor) + (d.sufijo || "")));
+      rect.addEventListener("pointermove", moverTooltip);
+      rect.addEventListener("pointerleave", ocultarTooltip);
+      svg.appendChild(rect);
+
+      const valueLabel = svgEl("text", {
+        class: "value-label", x: margenIzq + w + 8, y: y + alturaBarra / 2 + 4
+      });
+      valueLabel.textContent = formatoNumero(d.valor) + (d.sufijoLabel || "");
+      svg.appendChild(valueLabel);
+    });
+
+    document.getElementById(contenedorId).appendChild(svg);
+  }
+
+  // --- Bar chart horizontal apilado (2 series) --------------------------
+  function barraHorizontalApilada(contenedorId, datos, colorA, colorB) {
+    const totales = datos.map((d) => d.a + d.b);
+    const maxValor = Math.max(...totales, 1);
+    const alturaBarra = 22;
+    const gapBarra = 14;
+    const gapSegmento = 2;
+    const margenIzq = 110;
+    const margenDer = 20;
+    const anchoTotal = 640;
+    const anchoPlot = anchoTotal - margenIzq - margenDer;
+    const alturaTotal = datos.length * (alturaBarra + gapBarra) + gapBarra;
+
+    const svg = svgEl("svg", { viewBox: `0 0 ${anchoTotal} ${alturaTotal}`, role: "img" });
+
+    datos.forEach((d, i) => {
+      const y = gapBarra + i * (alturaBarra + gapBarra);
+      const wA = (d.a / maxValor) * anchoPlot;
+      const wB = (d.b / maxValor) * anchoPlot;
+
+      const label = svgEl("text", {
+        class: "cat-label", x: margenIzq - 10, y: y + alturaBarra / 2 + 4, "text-anchor": "end"
+      });
+      label.textContent = d.etiqueta;
+      svg.appendChild(label);
+
+      const rectA = svgEl("rect", {
+        class: "mark", x: margenIzq, y: y, width: Math.max(wA - gapSegmento, 0), height: alturaBarra, rx: 4, fill: colorA
+      });
+      rectA.addEventListener("pointerenter", (e) => mostrarTooltip(e, d.etiqueta + " · válidas", formatoNumero(d.a)));
+      rectA.addEventListener("pointermove", moverTooltip);
+      rectA.addEventListener("pointerleave", ocultarTooltip);
+      svg.appendChild(rectA);
+
+      if (d.b > 0) {
+        const rectB = svgEl("rect", {
+          class: "mark", x: margenIzq + wA + gapSegmento, y: y, width: Math.max(wB - gapSegmento, 2), height: alturaBarra, rx: 4, fill: colorB
+        });
+        rectB.addEventListener("pointerenter", (e) => mostrarTooltip(e, d.etiqueta + " · con error", formatoNumero(d.b)));
+        rectB.addEventListener("pointermove", moverTooltip);
+        rectB.addEventListener("pointerleave", ocultarTooltip);
+        svg.appendChild(rectB);
+      }
+
+      const valueLabel = svgEl("text", {
+        class: "value-label", x: margenIzq + wA + wB + 10, y: y + alturaBarra / 2 + 4
+      });
+      valueLabel.textContent = formatoNumero(d.a + d.b) + " filas";
+      svg.appendChild(valueLabel);
+    });
+
+    document.getElementById(contenedorId).appendChild(svg);
+  }
+
+  // --- Bar chart vertical (columnas) -------------------------------------
+  function columnas(contenedorId, datos) {
+    const maxValor = Math.max(...datos.map((d) => d.valor), 1);
+    const anchoBarra = 64;
+    const gapBarra = 28;
+    const margenSup = 24;
+    const margenInf = 34;
+    const alturaPlot = 200;
+    const anchoTotal = datos.length * (anchoBarra + gapBarra) + gapBarra;
+    const alturaTotal = alturaPlot + margenSup + margenInf;
+
+    const svg = svgEl("svg", { viewBox: `0 0 ${anchoTotal} ${alturaTotal}`, role: "img" });
+
+    svg.appendChild(svgEl("line", {
+      class: "axis-line",
+      x1: 0, x2: anchoTotal, y1: margenSup + alturaPlot, y2: margenSup + alturaPlot
+    }));
+
+    datos.forEach((d, i) => {
+      const x = gapBarra + i * (anchoBarra + gapBarra);
+      const h = Math.max((d.valor / maxValor) * alturaPlot, d.valor > 0 ? 3 : 0);
+      const y = margenSup + alturaPlot - h;
+
+      const rect = svgEl("rect", {
+        class: "mark", x: x, y: y, width: anchoBarra, height: h, rx: 4, fill: d.color || cssVar("--blue")
+      });
+      rect.addEventListener("pointerenter", (e) => mostrarTooltip(e, d.etiqueta, formatoNumero(d.valor)));
+      rect.addEventListener("pointermove", moverTooltip);
+      rect.addEventListener("pointerleave", ocultarTooltip);
+      svg.appendChild(rect);
+
+      const valueLabel = svgEl("text", {
+        class: "value-label", x: x + anchoBarra / 2, y: y - 8, "text-anchor": "middle"
+      });
+      valueLabel.textContent = formatoNumero(d.valor);
+      svg.appendChild(valueLabel);
+
+      const catLabel = svgEl("text", {
+        class: "cat-label", x: x + anchoBarra / 2, y: margenSup + alturaPlot + 20, "text-anchor": "middle"
+      });
+      catLabel.textContent = d.etiqueta;
+      svg.appendChild(catLabel);
+    });
+
+    document.getElementById(contenedorId).appendChild(svg);
+  }
+
+  function llenarTabla(id, filas, columnas) {
+    const tabla = document.getElementById(id);
+    const thead = "<thead><tr>" + columnas.map((c) => `<th>${c}</th>`).join("") + "</tr></thead>";
+    const tbody = "<tbody>" + filas.map((f) => "<tr>" + f.map((v) => `<td>${v}</td>`).join("") + "</tr>").join("") + "</tbody>";
+    tabla.innerHTML = thead + tbody;
+  }
+
+  // --- KPI row -------------------------------------------------------------
+  function statTile(label, value, statusClass) {
+    const div = document.createElement("div");
+    div.className = "stat-tile";
+    const l = document.createElement("div");
+    l.className = "label";
+    l.textContent = label;
+    const v = document.createElement("div");
+    v.className = "value" + (statusClass ? " " + statusClass : "");
+    v.textContent = value;
+    div.appendChild(l);
+    div.appendChild(v);
+    return div;
+  }
+
+  const kpiRow = document.getElementById("kpi-row");
+  kpiRow.appendChild(statTile("Filas procesadas", formatoNumero(METRICAS.kpis.filas_totales)));
+  kpiRow.appendChild(statTile("Visitantes únicos", formatoNumero(METRICAS.kpis.visitantes_unicos)));
+  const claseTasaError = METRICAS.kpis.tasa_error_global_pct > METRICAS.kpis.umbral_tasa_error_pct ? "status-warning" : "status-good";
+  kpiRow.appendChild(statTile("Tasa de error global", METRICAS.kpis.tasa_error_global_pct + "%", claseTasaError));
+  kpiRow.appendChild(statTile("Tasa de badmail", METRICAS.kpis.tasa_badmail_pct + "%"));
+  kpiRow.appendChild(statTile("Tasa de baja", METRICAS.kpis.tasa_baja_pct + "%"));
+  kpiRow.appendChild(statTile("CTR (clicks / opens)", METRICAS.kpis.ctr_pct + "%"));
+
+  // --- Funnel ---------------------------------------------------------------
+  const funnelDatos = [
+    { etiqueta: "Enviados", valor: METRICAS.funnel.enviados },
+    { etiqueta: "Abrieron (Opens>0)", valor: METRICAS.funnel.opens },
+    { etiqueta: "Dieron clic (Clicks>0)", valor: METRICAS.funnel.clicks }
+  ];
+  barraHorizontal("chart-funnel", funnelDatos, { margenIzq: 170 });
+  llenarTabla("table-funnel",
+    funnelDatos.map((d) => [d.etiqueta, formatoNumero(d.valor), (d.valor / METRICAS.funnel.enviados * 100).toFixed(0) + "%"]),
+    ["Etapa", "Filas", "% de enviados"]);
+
+  // --- Distribución de visitas ----------------------------------------------
+  columnas("chart-distribucion", METRICAS.distribucion_visitas.map((d) => ({
+    etiqueta: String(d.visitas_totales), valor: d.conteo
+  })));
+  llenarTabla("table-distribucion",
+    METRICAS.distribucion_visitas.map((d) => [d.visitas_totales, formatoNumero(d.conteo)]),
+    ["visitas_totales", "Nº de visitantes"]);
+
+  // --- Top navegadores -------------------------------------------------------
+  const navDatos = METRICAS.top_navegadores.map((d) => ({ etiqueta: d.navegadores, valor: d.conteo }));
+  barraHorizontal("chart-navegadores", navDatos, { margenIzq: 160 });
+  llenarTabla("table-navegadores",
+    METRICAS.top_navegadores.map((d) => [d.navegadores, formatoNumero(d.conteo)]),
+    ["Navegador", "Conteo"]);
+
+  // --- Archivos (apilado) -----------------------------------------------------
+  const archivosDatos = METRICAS.archivos.map((d) => ({
+    etiqueta: d.nombre_archivo, a: d.filas_validas, b: d.filas_error
+  }));
+  barraHorizontalApilada("chart-archivos", archivosDatos, cssVar("--good"), cssVar("--critical"));
+  llenarTabla("table-archivos",
+    METRICAS.archivos.map((d) => [d.nombre_archivo, formatoNumero(d.filas_validas), formatoNumero(d.filas_error), d.tasa_error + "%"]),
+    ["Archivo", "Válidas", "Con error", "Tasa de error"]);
+
+  // --- Estado del pipeline -----------------------------------------------------
+  const ordenEstados = ["COMPLETADO", "ALERTA_TASA_ERROR", "RECHAZADO_LAYOUT", "ERROR_INFRA"];
+  const estadoDatos = ordenEstados.map((e) => ({
+    etiqueta: ESTADO_ICONO[e] + " " + e,
+    valor: METRICAS.estado_pipeline[e] || 0,
+    color: cssVar(ESTADO_COLOR_VAR[e])
+  }));
+  columnas("chart-estado", estadoDatos);
+  llenarTabla("table-estado",
+    ordenEstados.map((e) => [e, METRICAS.estado_pipeline[e] || 0]),
+    ["Estado", "Nº de archivos"]);
+})();
+</script>

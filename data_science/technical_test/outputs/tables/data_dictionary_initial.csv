@@ -1,0 +1,12 @@
+dataset,column,dtype,non_null_count,null_count,unique_values,unique_ratio
+info_01,id,int64,17286,0,8143,0.471
+info_01,id2,int64,17286,0,8143,0.471
+info_01,v4,float64,17286,0,2278,0.132
+info_01,v5,float64,17286,0,225,0.013
+info_01,v6,float64,17286,0,3582,0.207
+info_02,id,int64,17286,0,8143,0.471
+info_02,id2,int64,17286,0,8143,0.471
+info_02,v1,float64,17286,0,889,0.051
+info_02,c1,int64,17286,0,2,0.0
+info_02,v2,float64,17286,0,43,0.002
+info_02,v3,object,16286,1000,8143,0.471

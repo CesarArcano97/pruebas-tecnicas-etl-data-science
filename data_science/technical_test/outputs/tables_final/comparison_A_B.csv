@@ -1,0 +1,6 @@
+,A: Ward + Box-Cox,B: K-means sin transformar
+silhouette (interna),0.655,0.701
+ARI vs c1 (externa),0.949,0.727
+AMI vs c1,0.895,0.562
+V-measure,0.895,0.562
+acuerdo con c1,0.988,0.935

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/landing/*
+data/rechazados/*
+data/bckp/*
+!data/landing/.gitkeep
+!data/rechazados/.gitkeep
+!data/bckp/.gitkeep

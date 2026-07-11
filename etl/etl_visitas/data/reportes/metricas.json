@@ -1,0 +1,100 @@
+{
+  "generado_en": "2026-07-07T15:40:18",
+  "kpis": {
+    "filas_totales": 2000,
+    "visitantes_unicos": 378,
+    "tasa_error_global_pct": 0.05,
+    "tasa_badmail_pct": 12.0,
+    "tasa_baja_pct": 0.8,
+    "ctr_pct": 11.55,
+    "umbral_tasa_error_pct": 20.0
+  },
+  "funnel": {
+    "enviados": 2000,
+    "opens": 381,
+    "clicks": 44
+  },
+  "distribucion_visitas": [
+    {
+      "visitas_totales": 1,
+      "conteo": 323
+    },
+    {
+      "visitas_totales": 2,
+      "conteo": 31
+    },
+    {
+      "visitas_totales": 3,
+      "conteo": 18
+    },
+    {
+      "visitas_totales": 4,
+      "conteo": 3
+    },
+    {
+      "visitas_totales": 5,
+      "conteo": 2
+    },
+    {
+      "visitas_totales": 9,
+      "conteo": 1
+    }
+  ],
+  "top_navegadores": [
+    {
+      "navegadores": "Chrome Generic",
+      "conteo": 74
+    },
+    {
+      "navegadores": "IE 9.0",
+      "conteo": 46
+    },
+    {
+      "navegadores": "Android Browser 4.0",
+      "conteo": 28
+    },
+    {
+      "navegadores": "IE 8.0",
+      "conteo": 26
+    },
+    {
+      "navegadores": "IE 7.0",
+      "conteo": 14
+    },
+    {
+      "navegadores": "Safari Generic",
+      "conteo": 10
+    },
+    {
+      "navegadores": "Mobile Safari 5.1",
+      "conteo": 9
+    },
+    {
+      "navegadores": "IE 10.0",
+      "conteo": 8
+    }
+  ],
+  "archivos": [
+    {
+      "nombre_archivo": "report_7.txt",
+      "filas_validas": 503,
+      "filas_error": 0,
+      "tasa_error": 0.0
+    },
+    {
+      "nombre_archivo": "report_8.txt",
+      "filas_validas": 503,
+      "filas_error": 0,
+      "tasa_error": 0.0
+    },
+    {
+      "nombre_archivo": "report_9.txt",
+      "filas_validas": 994,
+      "filas_error": 1,
+      "tasa_error": 0.1
+    }
+  ],
+  "estado_pipeline": {
+    "COMPLETADO": 3
+  }
+}

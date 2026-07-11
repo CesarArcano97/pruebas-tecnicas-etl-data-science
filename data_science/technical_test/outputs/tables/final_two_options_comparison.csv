@@ -1,0 +1,3 @@
+,silhouette,ARI_vs_c1,AMI_vs_c1,V_measure,acierto_vs_c1,tamaños
+A: Ward + Box-Cox,0.655,0.949,0.895,0.895,0.988,"[6328, 1815]"
+B: K-means sin BC,0.701,0.727,0.562,0.562,0.935,"[6417, 1726]"
