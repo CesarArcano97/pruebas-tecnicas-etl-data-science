@@ -188,64 +188,145 @@
   \end{center}
 \end{frame}
 
-% Slide 3b -- Tres formas de decidir (mecanismo de los 3 modelos de clasificacion)
+% Slide 3b-1 -- Regresion logistica (mecanismo + justificacion)
 \begin{frame}
-  \slideheader{Tres formas de decidir}
+  \slideheader{Regresión logística}
 
-  \vspace{0.2cm}
+  \begin{center}
+  {\small\itshape\color{midgray} un peso por variable, sumados en un puntaje que la sigmoide convierte en probabilidad}
+  \end{center}
+
+  \vspace{0.15cm}
   \begin{center}
   \begin{tikzpicture}[y=1cm, x=1cm]
+    % panel A: dispersion + linea
+    \foreach \p in {(1.0,-1.35),(1.5,-1.0),(0.8,-0.6),(1.3,-0.3),(1.7,-1.2),(1.1,-1.5),(0.9,-0.85),(1.6,-0.55)}
+      \fill[darkslate, opacity=0.75] \p circle (2.2pt);
+    \foreach \p in {(3.6,0.3),(4.1,0.05),(4.4,0.55),(3.9,0.85),(3.4,0.7),(3.8,1.05),(4.2,1.3),(3.5,1.15)}
+      \fill[sandgold] \p circle (2.2pt);
+    \draw[darkslate, opacity=0.55, dashed, line width=0.7pt] (0.7,-1.55) -- (4.6,1.5);
+    \node[font=\scriptsize, anchor=south west, color=midgray] at (0.6,1.42) {P(c1=1)};
+    \node[font=\scriptsize, color=midgray] at (2.7,-1.75) {v4 (u otra variable)};
 
-    % ---- Columna 1: Regresion logistica ----
-    \begin{scope}[xshift=0cm]
-      \foreach \p in {(0.3,0.25),(0.6,0.45),(0.2,0.65),(0.5,0.8)}
-        \fill[darkslate, opacity=0.75] \p circle (1.6pt);
-      \foreach \p in {(1.9,1.25),(2.3,1.1),(2.5,1.45),(2.1,1.6)}
-        \fill[sandgold] \p circle (1.6pt);
-      \draw[darkslate, opacity=0.6, dashed, line width=0.7pt] (1.15,0.0) -- (1.55,1.7);
-      \node[font=\bfseries\small, align=center] at (1.3,-0.45) {Regresión\\ logística};
-      \node[font=\scriptsize, align=center, text width=2.9cm] at (1.3,-1.25) {línea recta $\rightarrow$ probabilidad};
-      \node[badgeOK] at (1.3,-1.75) {\checkmark};
-    \end{scope}
-
-    % ---- Columna 2: XGBoost ----
-    \begin{scope}[xshift=3.9cm]
-      \foreach \cx in {0.4,1.15,1.9}
-        \filldraw[fill=accentbox, draw=sandgold, line width=0.6pt]
-          (\cx-0.15,0.3) -- (\cx,0.75) -- (\cx+0.15,0.3) -- cycle;
-      \node[font=\small] at (0.78,0.45) {+};
-      \node[font=\small] at (1.53,0.45) {+};
-      \draw[-{Latex[length=1.8mm]}, midgray, line width=0.8pt] (2.15,0.5) -- (2.55,0.5);
-      \fill[sandgold] (2.6,0.43) rectangle (2.95,0.57);
-      \node[font=\bfseries\small, align=center] at (1.3,-0.45) {XGBoost};
-      \node[font=\scriptsize, align=center, text width=2.9cm] at (1.3,-1.25) {200 árboles, cada uno corrige al anterior};
-      \node[badgeFail] at (1.3,-1.75) {$\times$};
-    \end{scope}
-
-    % ---- Columna 3: red neuronal (MLP) ----
-    \begin{scope}[xshift=7.8cm]
-      \draw[midgray, line width=0.5pt] (0.2,0.25) -- (1.4,0.1) (0.2,0.25) -- (1.4,0.45);
-      \draw[midgray, line width=0.5pt] (0.2,0.7) -- (1.4,0.45) (0.2,0.7) -- (1.4,0.8);
-      \draw[midgray, line width=0.5pt] (0.2,1.15) -- (1.4,0.8) (0.2,1.15) -- (1.4,1.15);
-      \foreach \y in {0.1,0.45,0.8,1.15,1.5}
-        \draw[sandgold, line width=0.5pt, opacity=0.7] (1.4,\y) -- (2.6,0.8);
-      \foreach \y in {0.25,0.7,1.15}
-        \fill[darkslate, opacity=0.75] (0.2,\y) circle (1.6pt);
-      \foreach \y in {0.1,0.45,0.8,1.15,1.5}
-        \fill[midgray] (1.4,\y) circle (1.4pt);
-      \fill[sandgold] (2.6,0.8) circle (2pt);
-      \node[font=\bfseries\small, align=center] at (1.3,-0.45) {Red neuronal};
-      \node[font=\scriptsize, align=center, text width=2.9cm] at (1.3,-1.25) {4 $\rightarrow$ 32 $\rightarrow$ 16 $\rightarrow$ 1};
-      \node[badgeWarn] at (1.3,-1.75) {!};
-    \end{scope}
-
+    % panel B: sigmoide
+    \draw[sandgold, line width=1.4pt]
+      (6.4,-1.3) .. controls (7.8,-1.3) and (8.3,-0.2) .. (8.9,0.05)
+                  .. controls (9.5,0.3) and (9.9,1.35) .. (10.9,1.35);
+    \draw[midgray, dashed, line width=0.6pt] (6.2,0) -- (11,0);
+    \node[font=\scriptsize, anchor=east, color=midgray, fill=bgcream, inner sep=2pt] at (10.95,0.14) {P = 0.5};
+    \node[font=\scriptsize, color=midgray] at (8.6,-1.75) {puntaje lineal ($\beta\cdot$x)};
   \end{tikzpicture}
   \end{center}
 
-  \vspace{0.35cm}
+  \vspace{0.15cm}
   \begin{center}
-  \highlightbox{\small La complejidad extra no mejoró la generalización \textbf{--} ni en
-  clustering ni en clasificación.}
+  \begin{tikzpicture}
+    \node[badgeOK] (b) at (0,0) {\checkmark};
+    \node[fill=accentbox, draw=sandgold, line width=0.9pt, rounded corners=3pt,
+          inner sep=6pt, text width=9.4cm, anchor=west, font=\small] at (0.5,0)
+      {\textbf{Elegido} --- empata con la MLP (0.820 vs 0.824) pero con
+       coeficientes estables y sin arquitectura que calibrar.};
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% Slide 3b-2 -- XGBoost (mecanismo + justificacion)
+\begin{frame}
+  \slideheader{XGBoost}
+
+  \begin{center}
+  {\small\itshape\color{midgray} 200 árboles pequeños en secuencia; cada uno corrige los errores del anterior}
+  \end{center}
+
+  \vspace{0.15cm}
+  \begin{center}
+  \begin{tikzpicture}[y=1cm, x=1cm]
+    \foreach \cx in {1.8, 5.5, 9.2} {
+      \draw[darkslate, opacity=0.6, line width=1.3pt] (\cx,0.75) -- (\cx-0.42,0.1) (\cx,0.75) -- (\cx+0.42,0.1);
+      \draw[darkslate, opacity=0.75, line width=1.3pt] (\cx,0.75) circle (3.6pt);
+      \fill[darkslate, opacity=0.55] (\cx-0.55,-0.14) rectangle (\cx-0.28,0.14);
+      \fill[sandgold] (\cx+0.28,-0.14) rectangle (\cx+0.55,0.14);
+    }
+    \node[font=\scriptsize, color=midgray] at (1.8,-0.42) {árbol 1};
+    \node[font=\scriptsize, color=midgray] at (5.5,-0.42) {árbol 2};
+    \node[font=\scriptsize, color=midgray] at (9.2,-0.42) {árbol 3};
+
+    \draw[-{Latex[length=2.2mm]}, midgray, line width=0.9pt] (2.6,0.75) -- (4.7,0.75);
+    \node[font=\scriptsize, color=midgray] at (3.65,1.0) {corrige};
+    \draw[-{Latex[length=2.2mm]}, midgray, line width=0.9pt] (6.3,0.75) -- (8.4,0.75);
+    \node[font=\scriptsize, color=midgray] at (7.35,1.0) {corrige};
+    \node[font=\scriptsize, color=midgray] at (10.2,0.75) {\dots hasta 200};
+
+    \foreach \cx/\pct in {1.8/0.18, 5.5/0.55, 9.2/0.88} {
+      \fill[lightgray, opacity=0.7] (\cx-1.05,-0.85) rectangle (\cx+1.05,-0.68);
+      \pgfmathsetmacro{\barw}{2.1*\pct}
+      \fill[sandgold] (\cx-1.05,-0.85) rectangle (\cx-1.05+\barw,-0.68);
+    }
+
+    \draw[darkslate, opacity=0.25, line width=0.6pt] (0.4,-1.1) -- (10.9,-1.1);
+    \node[font=\small, color=darkslate] at (5.65,-1.4) {predicción = suma de las 200 correcciones pequeñas};
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{0.15cm}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[badgeFail] (b) at (0,0) {$\times$};
+    \node[fill=accentbox, draw=sandgold, line width=0.9pt, rounded corners=3pt,
+          inner sep=6pt, text width=9.4cm, anchor=west, font=\small] at (0.5,0)
+      {\textbf{Descartado} --- el que más cae en validación temporal (0.995
+       con \texttt{v1} $\rightarrow$ 0.697 sin ella): sobreajustó la fuga.};
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% Slide 3b-3 -- Red neuronal / MLP (mecanismo + justificacion)
+\begin{frame}
+  \slideheader{Red neuronal (MLP)}
+
+  \begin{center}
+  {\small\itshape\color{midgray} las variables se combinan en 32 neuronas, luego 16, hasta un solo puntaje}
+  \end{center}
+
+  \vspace{0.15cm}
+  \begin{center}
+  \begin{tikzpicture}[y=1cm, x=1cm]
+    \node[font=\scriptsize, anchor=east, color=midgray] at (0.7,1.2) {v2};
+    \node[font=\scriptsize, anchor=east, color=midgray] at (0.7,0.4) {v4};
+    \node[font=\scriptsize, anchor=east, color=midgray] at (0.7,-0.4) {v5};
+    \node[font=\scriptsize, anchor=east, color=midgray] at (0.7,-1.2) {v6};
+
+    \foreach \yin/\yout in {1.2/1.3,1.2/0.65,0.4/0.65,0.4/0,-0.4/0,-0.4/-0.65,-1.2/-0.65,-1.2/-1.3}
+      \draw[darkslate, opacity=0.18, line width=0.5pt] (1.2,\yin) -- (4.6,\yout);
+    \foreach \yin/\yout in {1.3/1.0,0.65/1.0,0.65/0.33,0/0.33,0/-0.33,-0.65/-0.33,-0.65/-1.0,-1.3/-1.0}
+      \draw[darkslate, opacity=0.18, line width=0.5pt] (4.6,\yin) -- (7.6,\yout);
+    \foreach \y in {1.0,0.33,-0.33,-1.0}
+      \draw[sandgold, opacity=0.8, line width=0.7pt] (7.6,\y) -- (10.2,0);
+
+    \foreach \y in {1.2,0.4,-0.4,-1.2}
+      \fill[darkslate, opacity=0.75] (1.2,\y) circle (2.6pt);
+    \foreach \y in {1.3,0.65,0,-0.65,-1.3}
+      \fill[midgray] (4.6,\y) circle (2.2pt);
+    \node[font=\scriptsize, color=midgray] at (4.6,-1.55) {32};
+    \foreach \y in {1.0,0.33,-0.33,-1.0}
+      \fill[midgray] (7.6,\y) circle (2.2pt);
+    \node[font=\scriptsize, color=midgray] at (7.6,-1.55) {16};
+
+    \fill[sandgold] (10.2,0) circle (3.6pt);
+    \node[font=\scriptsize, color=midgray] at (10.2,0.85) {salida};
+    \node[font=\scriptsize, anchor=west, color=midgray] at (10.55,-0.1) {$\rightarrow$ P(c1=1)};
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{0.15cm}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[badgeWarn] (b) at (0,0) {!};
+    \node[fill=accentbox, draw=sandgold, line width=0.9pt, rounded corners=3pt,
+          inner sep=6pt, text width=9.4cm, anchor=west, font=\small] at (0.5,0)
+      {\textbf{Descartado, por poco} --- gana por 0.004 (ruido entre folds);
+       pierde coeficientes interpretables a cambio.};
+  \end{tikzpicture}
   \end{center}
 \end{frame}
 
